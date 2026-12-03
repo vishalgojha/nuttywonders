@@ -41,10 +41,25 @@ func newAPIKey() (string, error) {
 	return externalPrefix + hex.EncodeToString(buf), nil
 }
 
+func (s *Server) onOwnerHost(r *http.Request) bool {
+	base, err := url.Parse(s.cfg.PublicBaseURL)
+	if err != nil || base.Host == "" {
+		return false
+	}
+	host := strings.ToLower(strings.TrimSpace(r.Header.Get("X-Forwarded-Host")))
+	return host == strings.ToLower(base.Host)
+}
+
 type externalHandler func(http.ResponseWriter, *http.Request, apiKeyRow)
 
 func (s *Server) requireAPIKey(name string, next externalHandler) http.HandlerFunc {
 	inner := func(w http.ResponseWriter, r *http.Request) {
+		// Owner-side only: the storefront nginx forwards the original Host, and
+		// only app.<domain> (the owner workspace) may reach this API.
+		if !s.onOwnerHost(r) {
+			http.NotFound(w, r)
+			return
+		}
 		header := r.Header.Get("Authorization")
 		token := strings.TrimSpace(strings.TrimPrefix(header, "Bearer "))
 		if !strings.HasPrefix(header, "Bearer ") || !strings.HasPrefix(token, externalPrefix) {

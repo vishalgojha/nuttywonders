@@ -10,6 +10,7 @@ import (
 func extGet(t *testing.T, url, key string) (int, string) {
 	t.Helper()
 	req, _ := http.NewRequest("GET", url, nil)
+	req.Header.Set("X-Forwarded-Host", "app.nuttywonders.com")
 	if key != "" {
 		req.Header.Set("Authorization", "Bearer "+key)
 	}
@@ -94,5 +95,22 @@ func TestAdminKeyRoutesNeedLogin(t *testing.T) {
 	srv, _ := newTestServer(t, fake.client())
 	if code, _ := extGet(t, srv.URL+"/api/admin/api-keys", ""); code != 401 {
 		t.Fatalf("admin keys open: %d", code)
+	}
+}
+
+func TestExternalOnlyOnOwnerHost(t *testing.T) {
+	fake := newFakePostgREST(t)
+	fake.responses["/nw_api_keys"] = []any{map[string]any{"id": 1, "name": "k", "key_prefix": "p", "show_contacts": false, "created_at": "2026-12-03T00:00:00Z"}}
+	srv, _ := newTestServer(t, fake.client())
+	for _, host := range []string{"", "www.nuttywonders.com", "nuttywonders.com"} {
+		req, _ := http.NewRequest("GET", srv.URL+"/api/external/v1/contract", nil)
+		req.Header.Set("Authorization", "Bearer nw_live_x")
+		if host != "" {
+			req.Header.Set("X-Forwarded-Host", host)
+		}
+		resp, _ := http.DefaultClient.Do(req)
+		if resp.StatusCode != 404 {
+			t.Fatalf("host %q reached external API: %d", host, resp.StatusCode)
+		}
 	}
 }
