@@ -10,7 +10,7 @@ import (
 func extGet(t *testing.T, url, key string) (int, string) {
 	t.Helper()
 	req, _ := http.NewRequest("GET", url, nil)
-	req.Header.Set("X-Forwarded-Host", "app.nuttywonders.com")
+	req.Header.Set("X-NW-Origin-Host", "app.nuttywonders.com")
 	if key != "" {
 		req.Header.Set("Authorization", "Bearer "+key)
 	}
@@ -106,7 +106,7 @@ func TestExternalOnlyOnOwnerHost(t *testing.T) {
 		req, _ := http.NewRequest("GET", srv.URL+"/api/external/v1/contract", nil)
 		req.Header.Set("Authorization", "Bearer nw_live_x")
 		if host != "" {
-			req.Header.Set("X-Forwarded-Host", host)
+			req.Header.Set("X-NW-Origin-Host", host)
 		}
 		resp, _ := http.DefaultClient.Do(req)
 		if resp.StatusCode != 404 {

@@ -46,7 +46,7 @@ func (s *Server) onOwnerHost(r *http.Request) bool {
 	if err != nil || base.Host == "" {
 		return false
 	}
-	host := strings.ToLower(strings.TrimSpace(r.Header.Get("X-Forwarded-Host")))
+	host := strings.ToLower(strings.TrimSpace(r.Header.Get("X-NW-Origin-Host")))
 	return host == strings.ToLower(base.Host)
 }
 
