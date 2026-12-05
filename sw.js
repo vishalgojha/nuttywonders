@@ -1,4 +1,4 @@
-const CACHE = 'nuttywonders-pwa-v17';
+const CACHE = 'nuttywonders-pwa-v18';
 const SHELL = [
   '/index.html',
   '/styles.css',

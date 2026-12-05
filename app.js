@@ -24,6 +24,7 @@ function money(amount) {
 
 function packLabel(grams) {
   const g = Number(grams || 0);
+  if (g === 1) return 'per piece'; // pack_size_g = 1 marks items sold by the piece
   if (g >= 1000 && g % 1000 === 0) return `${g / 1000} kg`;
   return `${g} g`;
 }
@@ -197,7 +198,7 @@ function openModal(product) {
     $$('.product-gallery-thumb').forEach((item) => item.classList.toggle('active', item === thumb));
   }));
   $('#modal-price').textContent = money(product.price_inr);
-  $('#modal-pack').textContent = `${packLabel(product.pack_size_g)} pack`;
+  $('#modal-pack').textContent = (Number(product.pack_size_g) === 1 ? 'Sold per piece' : `${packLabel(product.pack_size_g)} pack`);
   $('#modal-qty').value = '1';
   $('#modal-qty').textContent = '1';
   $('#modal-details').innerHTML = [
@@ -396,7 +397,7 @@ function renderCart() {
         ${visualFor(product)}
         <div class="cart-line-info">
           <strong>${escapeHtml(product.name)}</strong>
-          <small>${packLabel(product.pack_size_g)} pack · ${money(product.price_inr)}</small>
+          <small>${Number(product.pack_size_g) === 1 ? 'per piece' : `${packLabel(product.pack_size_g)} pack`} · ${money(product.price_inr)}</small>
           <div class="cart-line-actions">
             <button class="qty-btn" data-action="minus" data-id="${product.id}">−</button>
             <span>${item.qty}</span>
