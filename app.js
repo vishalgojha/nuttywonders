@@ -262,8 +262,8 @@ function assistantLocalFallback(message) {
   if (/(birthday|anniversary|milestone|return gift|thank[- ]you)/.test(lower)) {
     return { reply: 'That sounds like a lovely gifting moment. Our curated hampers work beautifully for birthdays, anniversaries and milestones, and we can customise the treats, budget and packaging too.', actions: [{ type: 'navigate', target: '#gift' }] };
   }
-  if (/(diwali|hamper|gift|gifting|corporate)/.test(lower)) {
-    return { reply: 'I’ll take you to our Diwali hampers and gifting options.', actions: [{ type: 'navigate', target: '#gift' }] };
+  if (/(christmas|diwali|hamper|gift|gifting|corporate)/.test(lower)) {
+    return { reply: 'I’ll take you to our Christmas hampers and gifting options.', actions: [{ type: 'navigate', target: '#gift' }] };
   }
   if (/(bag|cart|checkout)/.test(lower)) {
     return { reply: 'Opening your bag now.', actions: [{ type: 'open_cart' }] };
