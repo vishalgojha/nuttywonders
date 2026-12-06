@@ -549,7 +549,7 @@ function renderProducts() {
       <div class="thumb">${product.image_path ? `<img src="${escapeHtml(product.image_path)}" alt="">` : '<div class="shape"></div>'}</div>
       <div class="row-name">
         <strong>${escapeHtml(product.name)} ${product.is_active ? '' : '<span class="tag">Hidden</span>'}</strong>
-        <small>${Number(product.pack_size_g) === 1 ? 'per piece' : `${product.pack_size_g} g`} · ${escapeHtml(product.category)} · ${product.stock_packs} in stock</small>
+        <small>${Number(product.pack_size_g) === 1 ? 'per pc' : `${product.pack_size_g} g`} · ${escapeHtml(product.category)} · ${product.stock_packs} in stock</small>
       </div>
       <div class="row-price">${money(product.price_inr)}<small> / pack</small></div>
       <div class="row-meta"><b>${margin}%</b><small>margin · ${money(cost)} cost</small></div>
