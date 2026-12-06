@@ -951,8 +951,11 @@ function wire() {
 }
 
 async function init() {
+  // Read the auth tokens from the URL hash before wire() runs: wire()'s
+  // initial showSection() rewrites the hash and would destroy them.
+  const authed = await handleAuthCallback();
   wire();
-  if (await handleAuthCallback()) return;
+  if (authed) return;
   try {
     await api('/admin/me');
     showStudio();
