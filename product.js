@@ -21,7 +21,7 @@ async function loadProductPage() {
     document.querySelector('#product-category').textContent = product.tagline || product.category;
     document.querySelector('#product-name').textContent = product.name;
     document.querySelector('#product-description').textContent = description;
-    document.querySelector('#product-price').textContent = `${moneyProduct(product.price_inr)} · ${Number(product.pack_size_g) === 1 ? 'per pc' : `${product.pack_size_g || 200} g pack`}`;
+    document.querySelector('#product-price').textContent = `${moneyProduct(product.price_inr)} · ${Number(product.pack_size_g) === 1 ? 'per pc' : `${product.pack_size_g || 200} g ${/\btin\b/i.test(`${product.name || ''} ${product.slug || ''}`) ? 'tin' : 'pack'}`}`;
     document.querySelector('#product-image').innerHTML = product.image_path
       ? `<img src="${escapeProductHtml(product.image_path)}" alt="${escapeProductHtml(product.name)}" />`
       : `<div class="shape ${escapeProductHtml(product.category)}"></div>`;
