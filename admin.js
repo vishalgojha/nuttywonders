@@ -13,6 +13,10 @@ const state = {
 let refreshPromise = null;
 
 const OWNER_EMAIL = 'nuttywonders.co@gmail.com';
+// Public (anon) key: safe in the browser by design. Used only to exchange the
+// one-time email token after the owner presses Continue.
+const SUPABASE_AUTH_URL = 'https://txipwaubnsszqsnxcota.supabase.co/auth/v1';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR4aXB3YXVibnNzenFzbnhjb3RhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTExOTM4MzQsImV4cCI6MjEwNjc2OTgzNH0.RV2-p4mcwy9823WiTJcXiziD6N2q7RmHdTjcEAIAbOc';
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -166,6 +170,73 @@ async function resetPassword(event) {
     button.disabled = false;
     button.textContent = 'Create password';
   }
+}
+
+// Email links carry a token_hash instead of a ready-to-use login link. Opening
+// the link (or a mail scanner prefetching it) changes nothing: the token is
+// only used when the owner presses Continue.
+function showLinkMessage(text) {
+  $('#continue-card').hidden = true;
+  $('#reset-form').hidden = true;
+  $('#login-screen').hidden = false;
+  $('#login-error').className = 'login-error';
+  $('#login-error').textContent = text;
+}
+
+async function handleTokenHashLink() {
+  const query = new URLSearchParams(window.location.search);
+  const tokenHash = query.get('token_hash');
+  const type = query.get('type');
+  const hashParams = new URLSearchParams(window.location.hash.slice(1));
+  if (!tokenHash && hashParams.get('error')) {
+    history.replaceState(null, '', '/admin.html');
+    showLinkMessage('That email link was already used or has expired. Request a new one and open only the newest email.');
+    return true;
+  }
+  if (!tokenHash || (type !== 'recovery' && type !== 'magiclink')) return false;
+  history.replaceState(null, '', '/admin.html');
+  $('#login-screen').hidden = true;
+  $('#continue-card').hidden = false;
+  $('#continue-title').textContent = type === 'recovery' ? 'Create your password' : 'Sign in to the Studio';
+  $('#continue-copy').textContent = type === 'recovery'
+    ? 'Press Continue to choose a new password for the NuttyWonders owner account.'
+    : 'Press Continue to sign in to the NuttyWonders Studio.';
+  const button = $('#continue-button');
+  button.onclick = async () => {
+    button.disabled = true;
+    button.textContent = 'Checking…';
+    $('#continue-error').textContent = '';
+    try {
+      const response = await fetch(SUPABASE_AUTH_URL + '/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY },
+        body: JSON.stringify({ type, token_hash: tokenHash }),
+      });
+      const session = await response.json().catch(() => ({}));
+      if (!response.ok || !session.access_token) {
+        showLinkMessage('That email link was already used or has expired. Request a new one and open only the newest email.');
+        return;
+      }
+      if (type === 'recovery') {
+        state.resetAccessToken = session.access_token;
+        $('#continue-card').hidden = true;
+        $('#reset-form').hidden = false;
+        return;
+      }
+      await api('/admin/session/magic-link/complete', {
+        method: 'POST',
+        body: { access_token: session.access_token, refresh_token: session.refresh_token || '', expires_in: Number(session.expires_in || 3600) },
+      });
+      $('#continue-card').hidden = true;
+      showStudio(OWNER_EMAIL);
+      await refreshAll();
+    } catch (err) {
+      $('#continue-error').textContent = 'Something went wrong. Check your connection and press Continue again.';
+      button.disabled = false;
+      button.textContent = 'Continue';
+    }
+  };
+  return true;
 }
 
 async function handleAuthCallback() {
@@ -953,7 +1024,8 @@ function wire() {
 async function init() {
   // Read the auth tokens from the URL hash before wire() runs: wire()'s
   // initial showSection() rewrites the hash and would destroy them.
-  const authed = await handleAuthCallback();
+  const emailLink = await handleTokenHashLink();
+  const authed = emailLink || await handleAuthCallback();
   wire();
   if (authed) return;
   try {
