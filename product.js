@@ -1,4 +1,20 @@
 const escapeProductHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// TEMPORARY packaging words for the Christmas collection (15 Dec 2026).
+// Same eight slugs and same reason as the map in app.js: the products table has
+// no label column, so the product page would otherwise say "pack" where the
+// grid now says loaf, tin or box. Delete this map together with the one in
+// app.js once a real label column exists.
+const PACK_WORD_BY_SLUG = {
+  'christmas-brownie-100g': 'loaf',
+  'christmas-brownie-250g': 'loaf',
+  'christmas-brownie-500g': 'loaf',
+  'christmas-brownie-1000g': 'loaf',
+  'christmas-plum-cake-100g': 'tin',
+  'christmas-plum-cake-250g': 'tin',
+  'christmas-plum-cake-500g': 'loaf',
+  'christmas-plum-cake-1000g': 'box',
+};
 const moneyProduct = (amount) => '₹' + Number(amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 async function loadProductPage() {
@@ -21,7 +37,7 @@ async function loadProductPage() {
     document.querySelector('#product-category').textContent = product.tagline || product.category;
     document.querySelector('#product-name').textContent = product.name;
     document.querySelector('#product-description').textContent = description;
-    document.querySelector('#product-price').textContent = `${moneyProduct(product.price_inr)} · ${Number(product.pack_size_g) === 1 ? 'per pc' : `${product.pack_size_g || 200} g ${/\btin\b/i.test(`${product.name || ''} ${product.slug || ''}`) ? 'tin' : 'pack'}`}`;
+    document.querySelector('#product-price').textContent = `${moneyProduct(product.price_inr)} · ${Number(product.pack_size_g) === 1 ? 'per pc' : `${product.pack_size_g || 200} g ${PACK_WORD_BY_SLUG[product.slug] || (/\btin\b/i.test(`${product.name || ''} ${product.slug || ''}`) ? 'tin' : 'pack')}`}`;
     document.querySelector('#product-image').innerHTML = product.image_path
       ? `<img src="${escapeProductHtml(product.image_path)}" alt="${escapeProductHtml(product.name)}" />`
       : `<div class="shape ${escapeProductHtml(product.category)}"></div>`;

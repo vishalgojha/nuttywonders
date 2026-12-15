@@ -24,6 +24,29 @@ function money(amount) {
 
 const isTin = (product) => /\btin\b/i.test(`${product?.name || ''} ${product?.slug || ''}`);
 
+// TEMPORARY packaging words for the Christmas collection (15 Dec 2026).
+// The grid prints the product's category after the weight, and every Christmas
+// cake and brownie is categorised "bars", so those cards read "100 g · bars".
+// Kavita asked for the packaging word instead. The products table has no label
+// column and its category is fixed to granola/bites/bars, so this map is the
+// stopgap: eight slugs, nothing else, and anything not listed keeps the old
+// rule. Replace it with a real label column as soon as the table can be
+// changed (schema change, then set these eight values and delete this map).
+const PACK_WORD_BY_SLUG = {
+  'christmas-brownie-100g': 'loaf',
+  'christmas-brownie-250g': 'loaf',
+  'christmas-brownie-500g': 'loaf',
+  'christmas-brownie-1000g': 'loaf',
+  'christmas-plum-cake-100g': 'tin',
+  'christmas-plum-cake-250g': 'tin',
+  'christmas-plum-cake-500g': 'loaf',
+  'christmas-plum-cake-1000g': 'box',
+};
+
+function packWord(product) {
+  return PACK_WORD_BY_SLUG[product?.slug] || (isTin(product) ? 'tin' : escapeHtml(product.category));
+}
+
 function packLabel(grams) {
   const g = Number(grams || 0);
   if (g === 1) return 'per pc'; // pack_size_g = 1 marks items sold by the piece
@@ -98,7 +121,7 @@ function renderProducts() {
       <div class="product-info">
         <div>
           <h3>${escapeHtml(product.name)}</h3>
-          <p>${Number(product.pack_size_g) === 1 ? 'per pc' : `${packLabel(product.pack_size_g)} · ${isTin(product) ? 'tin' : escapeHtml(product.category)}`}</p>
+          <p>${Number(product.pack_size_g) === 1 ? 'per pc' : `${packLabel(product.pack_size_g)} · ${packWord(product)}`}</p>
           <div class="benefit-tags">${productBenefits(product).map((tag) => `<span>${escapeHtml(tag)}</span>`).join('')}</div>
         </div>
         <span class="product-price">${money(product.price_inr)}</span>
