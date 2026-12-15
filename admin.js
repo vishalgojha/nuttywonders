@@ -179,6 +179,7 @@ function showLinkMessage(text) {
   $('#continue-card').hidden = true;
   $('#reset-form').hidden = true;
   $('#login-screen').hidden = false;
+  $('#login-form').hidden = false;
   $('#login-error').className = 'login-error';
   $('#login-error').textContent = text;
 }
@@ -247,7 +248,7 @@ async function handleAuthCallback() {
   state.resetAccessToken = accessToken;
   history.replaceState(null, '', type === 'recovery' ? '/admin.html#reset-password' : '/admin.html');
   if (type === 'recovery') {
-    $('#login-screen').hidden = true;
+    $('#login-form').hidden = true;
     $('#reset-form').hidden = false;
     return true;
   }

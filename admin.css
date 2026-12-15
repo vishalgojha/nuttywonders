@@ -23,6 +23,7 @@
 .login-links{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
 .login-action{border:0;background:none;cursor:pointer;font:inherit}
 .reset-card[hidden]{display:none}
+.login-card[hidden]{display:none}
 .studio[hidden]{display:none}
 
 /* --- layout -------------------------------------------------------------- */
