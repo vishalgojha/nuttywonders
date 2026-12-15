@@ -283,7 +283,7 @@ function cleanAssistantReply(text) {
   let body = match[1];
   const end = body.search(/"\s*,\s*"actions"\s*:/);
   if (end >= 0) body = body.slice(0, end);
-  return body.replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\\\/g, '\\').trim();
+  return body.replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\\\/g, '\\').replace(/\\$/, '').trim();
 }
 
 function addAssistantMessage(text, role = 'bot') {
