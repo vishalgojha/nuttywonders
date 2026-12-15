@@ -195,7 +195,7 @@ async function handleTokenHashLink() {
   }
   if (!tokenHash || (type !== 'recovery' && type !== 'magiclink')) return false;
   history.replaceState(null, '', '/admin.html');
-  $('#login-screen').hidden = true;
+  $('#login-form').hidden = true;
   $('#continue-card').hidden = false;
   $('#continue-title').textContent = type === 'recovery' ? 'Create your password' : 'Sign in to the Studio';
   $('#continue-copy').textContent = type === 'recovery'
