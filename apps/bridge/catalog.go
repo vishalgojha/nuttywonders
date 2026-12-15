@@ -55,7 +55,54 @@ func (s *Server) handleListProducts(w http.ResponseWriter, r *http.Request) {
 	if products == nil {
 		products = []Product{}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"products": products})
+	writeJSON(w, http.StatusOK, map[string]any{"products": toPublicProducts(products)})
+}
+
+// publicProduct is the catalogue record a shopper's browser may receive. It
+// carries the storefront fields only: cost and margin stay on Product for
+// Studio and the admin API, and are never serialised into a public response.
+type publicProduct struct {
+	ID            int64    `json:"id"`
+	Slug          string   `json:"slug"`
+	Name          string   `json:"name"`
+	Tagline       *string  `json:"tagline"`
+	Description   *string  `json:"description"`
+	Category      string   `json:"category"`
+	ImagePath     *string  `json:"image_path"`
+	ImagePaths    []string `json:"image_paths"`
+	PackSizeG     int      `json:"pack_size_g"`
+	ShelfLifeDays int      `json:"shelf_life_days"`
+	Ingredients   []string `json:"ingredients"`
+	Allergens     []string `json:"allergens"`
+	PriceINR      float64  `json:"price_inr"`
+	StockPacks    int      `json:"stock_packs"`
+	IsActive      bool     `json:"is_active"`
+	SortOrder     int      `json:"sort_order"`
+}
+
+func toPublicProducts(products []Product) []publicProduct {
+	out := make([]publicProduct, 0, len(products))
+	for _, p := range products {
+		out = append(out, publicProduct{
+			ID:            p.ID,
+			Slug:          p.Slug,
+			Name:          p.Name,
+			Tagline:       p.Tagline,
+			Description:   p.Description,
+			Category:      p.Category,
+			ImagePath:     p.ImagePath,
+			ImagePaths:    p.ImagePaths,
+			PackSizeG:     p.PackSizeG,
+			ShelfLifeDays: p.ShelfLifeDays,
+			Ingredients:   p.Ingredients,
+			Allergens:     p.Allergens,
+			PriceINR:      p.PriceINR,
+			StockPacks:    p.StockPacks,
+			IsActive:      p.IsActive,
+			SortOrder:     p.SortOrder,
+		})
+	}
+	return out
 }
 
 func (s *Server) handleAdminListProducts(w http.ResponseWriter, r *http.Request, _ adminIdentity) {
