@@ -275,6 +275,17 @@ function closeHamperLightbox() {
   document.body.classList.remove('lightbox-open');
 }
 
+function cleanAssistantReply(text) {
+  const value = String(text || '').trim();
+  if (!value.startsWith('{')) return value;
+  const match = value.match(/^\{\s*"reply"\s*:\s*"([\s\S]*)$/);
+  if (!match) return value;
+  let body = match[1];
+  const end = body.search(/"\s*,\s*"actions"\s*:/);
+  if (end >= 0) body = body.slice(0, end);
+  return body.replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\\\/g, '\\').trim();
+}
+
 function addAssistantMessage(text, role = 'bot') {
   const message = document.createElement('div');
   message.className = `assistant-message assistant-message-${role}`;
@@ -340,7 +351,7 @@ async function sendAssistantMessage(message) {
       localStorage.setItem('nutty-assistant-session', state.assistantSessionId);
     }
     loading.remove();
-    addAssistantMessage(reply.reply || 'I’m here to help.');
+    addAssistantMessage(cleanAssistantReply(reply.reply) || 'I’m here to help.');
     runAssistantActions(reply.actions);
   } catch {
     loading.remove();
