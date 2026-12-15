@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
   <!-- Version the Studio stylesheet so an older service-worker/browser cache
        cannot leave the login screen rendered as unstyled HTML. -->
-  <link rel="stylesheet" href="/admin.css?v=20261215-1" />
+  <link rel="stylesheet" href="/admin.css?v=20261215-2" />
 </head>
 <body>
   <div class="login-screen" id="login-screen">
@@ -217,6 +217,7 @@
       <div class="two"><label>Customer name<input id="order-customer" required /></label><label>WhatsApp number<input id="order-phone" type="tel" required placeholder="81083 98025" /></label></div>
       <label>Address<input id="order-address" /></label>
       <div class="two"><label>City<input id="order-city" /></label><label>Pincode<input id="order-pincode" inputmode="numeric" /></label></div>
+      <div class="order-address-extra" id="order-address-extra" hidden></div>
       <div id="order-lines" class="order-edit-lines"></div>
       <button class="button button-ghost" type="button" id="add-order-line">+ Add item</button>
       <div class="form-actions"><button type="button" class="button button-ghost" id="cancel-order-form">Cancel</button><button class="button button-dark" type="submit">Save order</button></div>
@@ -254,6 +255,6 @@
 
   <div class="toast" id="toast"></div>
   <script src="/qr.js?v=20261019-3"></script>
-  <script src="/admin.js?v=20261215-1"></script>
+  <script src="/admin.js?v=20261215-2"></script>
 </body>
 </html>

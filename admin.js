@@ -497,6 +497,20 @@ async function updateOrder(id, changes) {
   }
 }
 
+// The order record keeps a second address line, a landmark and the customer's
+// delivery note. Show them as stored so packing starts from the whole address.
+// They stay out of the save path, which keeps writing line 1, city and pincode.
+function renderOrderAddressExtra(order) {
+  const rows = [
+    ['Address line 2', order && order.address_line2],
+    ['Landmark', order && order.landmark],
+    ['Delivery note', order && order.delivery_note],
+  ].map(([label, value]) => [label, String(value || '').trim()]).filter(([, value]) => value);
+  const box = $('#order-address-extra');
+  box.innerHTML = rows.map(([label, value]) => `<p><span>${label}</span>${escapeHtml(value)}</p>`).join('');
+  box.hidden = rows.length === 0;
+}
+
 function openOrderDetails(id) {
   const order = state.orders.find((o) => String(o.id) === String(id));
   if (!order) return;
@@ -507,6 +521,7 @@ function openOrderDetails(id) {
   $('#order-address').value = order.address_line1 || '';
   $('#order-city').value = order.city || '';
   $('#order-pincode').value = order.pincode || '';
+  renderOrderAddressExtra(order);
   $('#add-order-line').hidden = true;
   $('#order-form button[type="submit"]').textContent = 'Save changes';
   $('#order-lines').innerHTML = order.items.map((item) => `
@@ -521,6 +536,7 @@ function openNewOrder() {
   $('#order-form').reset();
   $('#order-form-title').textContent = 'New order';
   $('#order-id').value = '';
+  renderOrderAddressExtra(null);
   $('#add-order-line').hidden = false;
   $('#order-form button[type="submit"]').textContent = 'Save order';
   state.editingOrderLines = [];

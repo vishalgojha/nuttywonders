@@ -55,6 +55,10 @@
 .order-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:330px}
 .order-actions select,.order-actions button{border:1px solid var(--line);background:#fff;padding:7px 9px;font-size:11px;cursor:pointer;outline:0}
 .order-actions button:hover{border-color:var(--orange);color:var(--orange)}
+.order-address-extra{border:1px solid var(--line);background:#faf8f2;padding:12px 14px;margin:0 0 14px}
+.order-address-extra p{margin:0 0 9px;font-size:12px;line-height:1.5;color:var(--ink)}
+.order-address-extra p:last-child{margin-bottom:0}
+.order-address-extra span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.11em;color:#8a9587;font-weight:700;margin-bottom:2px}
 .order-edit-lines{margin:14px 0}
 .order-edit-line{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px solid var(--line);color:#5f6a5c}
 .order-edit-total{margin:12px 0 0;font-weight:700;font-size:13px}
